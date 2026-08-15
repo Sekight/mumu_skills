@@ -1,0 +1,4 @@
+interface:
+  display_name: "期货趋势分析"
+  short_description: "使用真实K线数据输出期货品种趋势方向、强度、支撑压力位与多空信号"
+  default_prompt: "Use $trend-analysis to analyze the current trend direction and key support/resistance levels for a futures contract with real market data."

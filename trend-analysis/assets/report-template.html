@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{variety}} 趋势分析报告</title>
+  <style>
+    :root {
+      --primary: #1a56db;
+      --primary-light: #e8edff;
+      --success: #059669;
+      --success-light: #ecfdf5;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --warning: #d97706;
+      --warning-light: #fffbeb;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-500: #6b7280;
+      --gray-700: #374151;
+      --gray-900: #111827;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-900);
+      line-height: 1.6;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%);
+      color: #fff;
+      padding: 32px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .header .subtitle {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding: 24px;
+      background: var(--gray-50);
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .card {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .card-label {
+      font-size: 12px;
+      color: var(--gray-500);
+      margin-bottom: 6px;
+    }
+
+    .card-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .card-value.direction {
+      color: {{direction_color}};
+    }
+
+    .content {
+      padding: 28px;
+    }
+
+    .section {
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--primary-light);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .info-item {
+      background: var(--gray-50);
+      padding: 12px 14px;
+      border-radius: 8px;
+    }
+
+    .info-item .label {
+      font-size: 12px;
+      color: var(--gray-500);
+      margin-bottom: 4px;
+    }
+
+    .info-item .value {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--gray-900);
+    }
+
+    .levels-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+
+    .levels-table th,
+    .levels-table td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .levels-table th {
+      background: var(--gray-100);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gray-700);
+    }
+
+    .levels-table td {
+      font-size: 14px;
+    }
+
+    .support { color: var(--success); font-weight: 600; }
+    .resistance { color: var(--danger); font-weight: 600; }
+
+    .indicator-list {
+      list-style: none;
+    }
+
+    .indicator-list li {
+      background: var(--gray-50);
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .indicator-list li::before {
+      content: "•";
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 18px;
+      line-height: 1.4;
+    }
+
+    .indicator-name {
+      font-weight: 600;
+      color: var(--gray-700);
+      min-width: 56px;
+    }
+
+    .indicator-desc {
+      color: var(--gray-900);
+    }
+
+    .reasoning-box {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 16px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 16px;
+    }
+
+    .risk-box {
+      background: var(--warning-light);
+      border-left: 4px solid var(--warning);
+      padding: 16px;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .footer {
+      background: var(--gray-100);
+      padding: 16px 24px;
+      font-size: 12px;
+      color: var(--gray-500);
+      text-align: center;
+      border-top: 1px solid var(--gray-200);
+    }
+
+    .disclaimer {
+      background: var(--danger-light);
+      color: var(--danger);
+      padding: 14px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .disclaimer::before {
+      content: "⚠️";
+      font-size: 16px;
+    }
+
+    .score-bar {
+      width: 100%;
+      height: 10px;
+      background: var(--gray-200);
+      border-radius: 5px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .score-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--warning) 0%, var(--success) 100%);
+      width: {{trend_strength}}%;
+    }
+
+    @media (max-width: 600px) {
+      .summary-cards { grid-template-columns: 1fr; }
+      .info-grid { grid-template-columns: 1fr; }
+      .header-top { flex-direction: column; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-top">
+        <div>
+          <span class="badge">P0 · Skill</span>
+          <h1>{{variety}} 趋势分析报告</h1>
+          <div class="subtitle">分析周期：{{timeframes}} &nbsp;|&nbsp; 数据日期：{{latest_date}}</div>
+        </div>
+        <div style="text-align: right;">
+          <div style="font-size: 12px; opacity: 0.8;">最新价</div>
+          <div style="font-size: 28px; font-weight: 700;">{{current_price}}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary-cards">
+      <div class="card">
+        <div class="card-label">趋势方向</div>
+        <div class="card-value direction">{{direction}}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">趋势强度</div>
+        <div class="card-value">{{trend_strength}}/100</div>
+        <div class="score-bar"><div class="score-fill"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-label">强度等级</div>
+        <div class="card-value">{{strength_level}}</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="section">
+        <div class="section-title">📊 关键价位</div>
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="label">关键支撑位</div>
+            <div class="value support">{{support_levels}}</div>
+          </div>
+          <div class="info-item">
+            <div class="label">关键压力位</div>
+            <div class="value resistance">{{resistance_levels}}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">📈 指标依据</div>
+        <ul class="indicator-list">
+          <li><span class="indicator-name">MA</span><span class="indicator-desc">{{ma_summary}}</span></li>
+          <li><span class="indicator-name">MACD</span><span class="indicator-desc">{{macd_summary}}</span></li>
+          <li><span class="indicator-name">BOLL</span><span class="indicator-desc">{{boll_summary}}</span></li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <div class="section-title">🧠 综合研判</div>
+        <div class="reasoning-box">
+          {{reasoning}}
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">⚠️ 风险提示</div>
+        <div class="risk-box">
+          {{risk_notes}}
+        </div>
+      </div>
+
+      <div class="disclaimer">
+        仅供参考，不构成投资建议。期货交易具有高风险性，可能导致本金全部损失。
+      </div>
+    </div>
+
+    <div class="footer">
+      由 trend-analysis（趋势分析）Skill 生成 &nbsp;|&nbsp; 生成时间：{{generated_at}} &nbsp;|&nbsp; 置信度：{{confidence}}
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Xinyi K-line Converter"
+  short_description: "Convert Xinyi .min K-lines to any period and main contract"
+  default_prompt: "Use $xinyi-kline to convert 心忆 local .min data into 5-minute main-contract K-lines."
